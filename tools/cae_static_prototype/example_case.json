@@ -1,0 +1,23 @@
+{
+  "analysis": {
+    "name": "bracket-static-v1",
+    "type": "linear_static"
+  },
+  "body": "Bracket",
+  "fixed_face": "F1:base",
+  "load_face": "F2:load",
+  "material": {
+    "name": "Steel",
+    "youngs_modulus_mpa": 210000,
+    "poisson_ratio": 0.3,
+    "density_kg_m3": 7850
+  },
+  "force": {
+    "magnitude_n": 100,
+    "vector_n": [0, 0, -1]
+  },
+  "mesh": {
+    "element_size_mm": 2,
+    "order": "second"
+  }
+}

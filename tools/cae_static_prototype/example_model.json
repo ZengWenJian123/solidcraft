@@ -1,0 +1,16 @@
+{
+  "source": {
+    "design": "bracket",
+    "revision": "local-snapshot-001"
+  },
+  "bodies": [
+    {
+      "name": "Bracket",
+      "faces": [
+        {"index": 0, "name": "F1:base"},
+        {"index": 1, "name": "F2:load"},
+        {"index": 2, "name": "F3:side"}
+      ]
+    }
+  ]
+}

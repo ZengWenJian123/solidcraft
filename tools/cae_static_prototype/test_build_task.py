@@ -47,6 +47,16 @@ class BuildTaskTests(unittest.TestCase):
         with self.assertRaisesRegex(TaskError, "zero vector"):
             build_task(self.model, case)
 
+    def test_keeps_fixed_and_load_parts_separate(self):
+        model = copy.deepcopy(self.model)
+        model["bodies"].append({"name": "Cradle", "faces": [{"index": 8, "name": "F8:load"}]})
+        case = copy.deepcopy(self.case)
+        case.update({"fixed_body": "Bracket", "load_body": "Cradle", "load_face": "F8:load"})
+        task = build_task(model, case)
+
+        self.assertEqual(task["geometry"]["bodies"], ["Bracket", "Cradle"])
+        self.assertEqual(task["loads"][0]["body"], "Cradle")
+
 
 if __name__ == "__main__":
     unittest.main()

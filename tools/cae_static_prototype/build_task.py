@@ -100,8 +100,15 @@ def build_task(model: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]:
 
     body_name = case.get("body")
     if not isinstance(body_name, str) or not body_name.strip():
-        raise TaskError("case.body must be a non-empty body name")
-    body = _body(model, body_name)
+        raise TaskError("case.body must be a non-empty default body name")
+    fixed_body_name = case.get("fixed_body", body_name)
+    load_body_name = case.get("load_body", body_name)
+    if not isinstance(fixed_body_name, str) or not fixed_body_name.strip():
+        raise TaskError("case.fixed_body must be a non-empty body name")
+    if not isinstance(load_body_name, str) or not load_body_name.strip():
+        raise TaskError("case.load_body must be a non-empty body name")
+    fixed_body = _body(model, fixed_body_name)
+    load_body = _body(model, load_body_name)
 
     fixed_face = case.get("fixed_face")
     load_face = case.get("load_face")
@@ -112,8 +119,8 @@ def build_task(model: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]:
     if fixed_face == load_face:
         raise TaskError("fixed_face and load_face must identify different faces")
 
-    fixed_index = _face_index(body, fixed_face, "fixed")
-    load_index = _face_index(body, load_face, "load")
+    fixed_index = _face_index(fixed_body, fixed_face, "fixed")
+    load_index = _face_index(load_body, load_face, "load")
 
     force = case.get("force")
     if not isinstance(force, dict):
@@ -147,16 +154,18 @@ def build_task(model: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]:
         "source": {"design": source.get("design", "<unnamed>"), "revision": source.get("revision")},
         "geometry": {
             "body": body_name,
+            "bodies": sorted({fixed_body_name, load_body_name}),
+            "face_reference_source": source.get("face_name_source", "persistent_model_faces_name"),
             "named_faces": {
-                "fixed": {"name": fixed_face, "model_faces_index": fixed_index},
-                "load": {"name": load_face, "model_faces_index": load_index},
+                "fixed": {"body": fixed_body_name, "name": fixed_face, "model_faces_index": fixed_index},
+                "load": {"body": load_body_name, "name": load_face, "model_faces_index": load_index},
             },
         },
         "materials": [material_out],
         "boundary_conditions": [{"type": "fixed", "body": body_name, "face": fixed_face}],
         "loads": [{
             "type": "force",
-            "body": body_name,
+            "body": load_body_name,
             "face": load_face,
             "magnitude_n": magnitude,
             "direction": unit_direction,
